@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>ResponAI — AI Review Manager untuk Google Maps Bisnis Lokal</title>
+  <meta
+    name="description"
+    content="Kelola review Google Maps lebih cepat dengan AI. ResponAI membantu bisnis lokal meninjau review masuk, memprioritaskan ulasan penting, dan menyiapkan draf balasan yang ramah, empatik, dan profesional."
+  />
+  <link rel="canonical" href="https://responai.id" />
+
+  <meta name="theme-color" content="#0f172a" />
+  <meta property="og:title" content="ResponAI — AI Review Manager untuk Google Maps Bisnis Lokal" />
+  <meta property="og:description" content="Balas review Google Maps lebih cepat, lebih rapi, dan lebih profesional dengan bantuan AI." />
+  <meta property="og:url" content="https://responai.id" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://responai.id/og-image.jpg" />
+  <meta name="google-site-verification" content="N-TH25vcFCyvDQCTox0fvviagoq8L2wXSjblF7HAduo" />
+
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --card: #ffffff;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --dark: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(37, 99, 235, 0.08), transparent 28%),
+        radial-gradient(circle at top right, rgba(245, 158, 11, 0.06), transparent 25%),
+        var(--bg);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .glass {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(14px);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+    }
+
+    .card-hover {
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .card-hover:hover {
+      transform: translateY(-6px);
+      border-color: #cbd5e1;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
+    }
+
+    .gradient-dark {
+      background: linear-gradient(135deg, #0f172a 0%, #111827 100%);
+    }
+
+    .gradient-blue {
+      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #dbeafe;
+    }
+
+    .navlink-active {
+      color: var(--blue) !important;
+    }
+
+    .review-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .review-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+
+    .action-row-responsive {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 1200px) {
+      .action-row-responsive {
+        flex-direction: column;
+      }
+
+      .action-row-responsive > * {
+        width: 100%;
+      }
+    }
+  </style>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Apakah ResponAI otomatis membalas semua review?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Tidak. ResponAI menyiapkan draf balasan yang bisa Anda cek, edit, lalu approve terlebih dahulu sebelum dipublikasikan ke Google Maps."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Apakah tone balasan bisa disesuaikan dengan brand saya?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Bisa. Draf balasan dapat disesuaikan agar tetap terdengar ramah, empatik, formal, atau lebih santai sesuai gaya komunikasi brand Anda."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Apakah bisa dipakai untuk beberapa cabang?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Bisa. Paket tertentu mendukung beberapa lokasi Google Maps dalam satu dashboard agar monitoring review dan kualitas balasan lebih mudah."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Apakah cocok untuk bisnis kecil seperti kafe, klinik, dan salon?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ya. ResponAI dirancang untuk bisnis lokal yang aktif menerima review di Google Maps seperti restoran, kafe, klinik, salon, gym, dan bisnis multi cabang."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+
+<body>
+  <!-- NAV -->
+  <nav class="fixed inset-x-0 top-0 z-50 px-4 py-4 md:px-6">
+    <div class="glass mx-auto max-w-7xl rounded-[26px] px-5 py-3 shadow-sm md:px-6">
+      <div class="flex items-center justify-between">
+        <a href="#top" class="flex shrink-0 items-center" aria-label="Kembali ke halaman utama">
+          <img src="./logo-responai.svg" alt="ResponAI" class="h-10 w-auto object-contain md:h-11" />
+        </a>
+
+        <div class="hidden items-center gap-8 text-sm font-semibold text-slate-600 lg:flex">
+          <a data-nav href="#masalah" class="transition hover:text-blue-600">Masalah</a>
+          <a data-nav href="#fitur" class="transition hover:text-blue-600">Fitur</a>
+          <a data-nav href="#workflow" class="transition hover:text-blue-600">Workflow</a>
+          <a data-nav href="#preview" class="transition hover:text-blue-600">Preview</a>
+          <a data-nav href="#harga" class="transition hover:text-blue-600">Harga</a>
+          <a data-nav href="#faq" class="transition hover:text-blue-600">FAQ</a>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <a
+            href="https://wa.me/6281330728814?text=Halo%20ResponAI,%20saya%20tertarik%20dengan%20Review%20Manager%20untuk%20Google%20Maps.%0A%0ANama%20Bisnis:%0ALink%20Google%20Maps:%0AJumlah%20Cabang:%0A%0ABoleh%20lihat%20demo%20cara%20kerjanya?"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="gradient-blue hidden rounded-2xl px-5 py-2.5 text-sm font-extrabold text-white shadow-lg shadow-blue-200 transition hover:scale-105 sm:inline-flex"
+          >
+            Coba Demo
+          </a>
+
+          <button
+            id="menuBtn"
+            type="button"
+            class="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white/80 lg:hidden"
+            aria-label="Buka menu"
+            aria-expanded="false"
+            aria-controls="mobileDrawer"
+          >
+            <i class="fa-solid fa-bars text-slate-700"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobileDrawer" class="hidden pt-4 lg:hidden">
+        <div class="flex flex-col gap-2 border-t border-slate-200 pt-4 text-sm font-semibold text-slate-700">
+          <a href="#masalah" class="rounded-2xl px-4 py-3 transition hover:bg-blue-50">Masalah</a>
+          <a href="#fitur" class="rounded-2xl px-4 py-3 transition hover:bg-blue-50">Fitur</a>
+          <a href="#workflow" class="rounded-2xl px-4 py-3 transition hover:bg-blue-50">Workflow</a>
+          <a href="#preview" class="rounded-2xl px-4 py-3 transition hover:bg-blue-50">Preview</a>
+          <a href="#harga" class="rounded-2xl px-4 py-3 transition hover:bg-blue-50">Harga</a>
+          <a href="#faq" class="rounded-2xl px-4 py-3 transition hover:bg-blue-50">FAQ</a>
+          <a
+            href="https://wa.me/6281330728814?text=Halo%20ResponAI,%20saya%20tertarik%20dengan%20Review%20Manager%20untuk%20Google%20Maps.%0A%0ANama%20Bisnis:%0ALink%20Google%20Maps:%0AJumlah%20Cabang:%0A%0ABoleh%20lihat%20demo%20cara%20kerjanya?"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="gradient-blue mt-2 rounded-2xl py-3 text-center font-extrabold text-white shadow-lg"
+          >
+            Demo Review Manager
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+    <!-- HERO -->
+  <section id="top" class="pt-36 md:pt-40 pb-16 px-6 overflow-hidden">
+    <div class="max-w-7xl mx-auto">
+      <div class="max-w-4xl">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full badge text-blue-700 text-xs font-extrabold uppercase tracking-[0.16em] shadow-sm mb-6">
+          <i class="fa-solid fa-location-dot"></i> AI Review Manager untuk Google Maps
+        </div>
+
+        <h1 class="text-5xl md:text-6xl xl:text-7xl font-extrabold leading-[1.02] tracking-tight text-slate-950 mb-7">
+          Balas Review Google Maps <span class="text-blue-600">Lebih Cepat</span>, Lebih Rapi, Lebih Profesional.
+        </h1>
+
+        <p class="text-lg md:text-xl text-slate-600 leading-relaxed max-w-3xl mb-8">
+          ResponAI membantu bisnis lokal meninjau review masuk, memprioritaskan ulasan yang perlu atensi, lalu menyiapkan draf balasan AI yang ramah, empatik, dan tetap bisa Anda edit sebelum dipublikasikan.
+        </p>
+
+        <div class="flex flex-wrap gap-3 mb-10">
+          <span class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white border border-slate-200 text-sm font-bold text-slate-700">
+            <i class="fa-solid fa-star text-amber-500"></i> Fokus pada reputasi bisnis
+          </span>
+          <span class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white border border-slate-200 text-sm font-bold text-slate-700">
+            <i class="fa-solid fa-pen-to-square text-blue-600"></i> Draf AI tetap bisa diedit
+          </span>
+          <span class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white border border-slate-200 text-sm font-bold text-slate-700">
+            <i class="fa-solid fa-building text-emerald-600"></i> Siap untuk single & multi cabang
+          </span>
+        </div>
+
+        <div class="flex flex-wrap gap-4 items-center">
+          <a href="https://wa.me/6281330728814?text=Halo%20ResponAI,%20saya%20tertarik%20dengan%20Review%20Manager%20untuk%20Google%20Maps.%0A%0ANama%20Bisnis:%0ALink%20Google%20Maps:%0AJumlah%20Cabang:%0A%0ABoleh%20lihat%20demo%20cara%20kerjanya?"
+             target="_blank"
+             rel="noopener noreferrer"
+             class="gradient-blue text-white px-8 md:px-10 py-4 md:py-5 rounded-[22px] font-extrabold text-base md:text-lg shadow-2xl shadow-blue-200 hover:scale-105 transition">
+            Lihat Demo Dashboard
+          </a>
+
+          <a href="#live-demo"
+             class="inline-flex items-center gap-2 px-6 py-4 rounded-[22px] border border-slate-200 bg-white font-bold text-slate-700 hover:bg-slate-50 transition">
+            <i class="fa-solid fa-bolt text-slate-500"></i> Coba Live Demo
+          </a>
+
+          <a href="#harga"
+             class="inline-flex items-center gap-2 px-6 py-4 rounded-[22px] border border-slate-200 bg-white font-bold text-slate-700 hover:bg-slate-50 transition">
+            <i class="fa-solid fa-layer-group text-slate-500"></i> Lihat Harga
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE DEMO -->
+  <section id="live-demo" class="pb-10 px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="relative rounded-[34px] border border-slate-200 bg-white shadow-[0_30px_80px_rgba(15,23,42,0.10)] overflow-hidden">
+        <div class="absolute -top-10 -right-4 w-48 h-48 bg-blue-200/60 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-8 -left-6 w-56 h-56 bg-amber-200/50 rounded-full blur-3xl"></div>
+
+        <div class="relative p-8 md:p-10">
+          <div class="max-w-3xl mb-8">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 text-blue-700 text-xs font-extrabold uppercase tracking-[0.16em] border border-blue-100 mb-5">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Live Demo
+            </div>
+            <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-950">
+              Coba mesin live ResponAI
+            </h2>
+            <p class="text-slate-500 text-lg mt-4 leading-relaxed">
+              Masukkan nama bisnis untuk mencoba simulasi pengambilan review dan draf balasan AI secara langsung.
+            </p>
+          </div>
+
+          <div class="grid lg:grid-cols-[0.9fr_1.1fr] gap-6 items-start">
+            <div class="rounded-[28px] border border-slate-200 bg-slate-50 p-6">
+              <p class="text-slate-700 font-extrabold mb-4">
+                <i class="fa-solid fa-sparkles text-blue-600"></i> Coba Mesin Live Sekarang
+              </p>
+
+              <div class="flex flex-col gap-3">
+                <input
+                  type="text"
+                  id="inputTargetBisnis"
+                  placeholder="Contoh: Kopi Kenangan Tembalang"
+                  class="w-full px-5 py-4 rounded-2xl border border-slate-300 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition text-sm text-slate-700"
+                >
+                <button
+                  id="btnSedot"
+                  type="button"
+                  onclick="jalankanMesinAI()"
+                  class="gradient-blue text-white px-6 py-4 rounded-2xl font-extrabold text-sm shadow-lg shadow-blue-200 hover:scale-[1.02] transition whitespace-nowrap disabled:opacity-70 disabled:cursor-not-allowed"
+                >
+                  Ambil Review & Buat Balasan
+                </button>
+              </div>
+
+              <div class="mt-5 grid grid-cols-2 gap-3">
+                <div class="rounded-2xl bg-white border border-slate-200 p-4">
+                  <p class="text-[10px] uppercase tracking-[0.16em] text-slate-400 font-extrabold">Live Process</p>
+                  <p class="text-base font-extrabold mt-1">Search → Review → AI</p>
+                </div>
+                <div class="rounded-2xl bg-white border border-slate-200 p-4">
+                  <p class="text-[10px] uppercase tracking-[0.16em] text-slate-400 font-extrabold">Output</p>
+                  <p class="text-base font-extrabold mt-1">3 review + draf balasan</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-[28px] border border-slate-200 bg-slate-50 p-6 min-h-[340px]">
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <div>
+                  <p class="text-[11px] uppercase tracking-[0.16em] text-slate-400 font-extrabold">Hasil Live Demo</p>
+                  <h3 class="font-extrabold text-xl mt-1">Review yang berhasil diambil</h3>
+                </div>
+                <span class="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-600 text-xs font-extrabold">
+                  Real-time
+                </span>
+              </div>
+
+              <div id="areaHasilAI" class="space-y-4">
+                <div class="rounded-[24px] border border-dashed border-slate-300 bg-white p-8 text-center">
+                  <div class="w-14 h-14 mx-auto rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl mb-4">
+                    <i class="fa-solid fa-bolt"></i>
+                  </div>
+                  <p class="font-extrabold text-slate-800">Belum ada data live</p>
+                  <p class="text-sm text-slate-500 mt-2 max-w-md mx-auto leading-7">
+                    Ketik nama bisnis di sebelah kiri, lalu klik tombol untuk mengambil review dan membuat draf balasan AI.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="text-xs text-slate-400 font-semibold mt-5">
+            Bagian ini adalah live demo interaktif untuk mencoba workflow ResponAI.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD PREVIEW -->
+  <section id="dashboard-preview" class="pb-24 px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-100 text-slate-700 text-xs font-extrabold uppercase tracking-[0.16em] mb-5">
+          <i class="fa-solid fa-desktop"></i> Preview Dashboard
+        </div>
+        <h2 class="text-4xl md:text-5xl font-extrabold tracking-tight">
+          Contoh dashboard yang akan dilihat oleh user
+        </h2>
+        <p class="text-slate-500 text-lg mt-5">
+          Ini adalah contoh tampilan dashboard utama ResponAI setelah bisnis Anda terhubung dan review berhasil dimonitor.
+        </p>
+      </div>
+
+      <div class="relative max-w-6xl mx-auto w-full">
+        <div class="absolute -top-10 -right-4 w-48 h-48 bg-blue-200/60 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-8 -left-6 w-56 h-56 bg-amber-200/50 rounded-full blur-3xl"></div>
+
+        <div class="relative rounded-[32px] border border-slate-200 bg-white shadow-[0_30px_80px_rgba(15,23,42,0.10)] overflow-hidden">
+          <div class="p-6 border-b border-slate-200 bg-slate-50">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+              <div>
+                <p class="text-[11px] text-slate-400 font-extrabold uppercase tracking-[0.16em]">Simulasi Dashboard</p>
+                <h3 class="font-extrabold text-2xl mt-1">Overview Reputasi Bisnis</h3>
+              </div>
+
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div class="rounded-2xl bg-white border border-slate-200 p-4 min-w-[120px]">
+                  <p class="text-[10px] uppercase tracking-[0.16em] text-slate-400 font-extrabold">Avg Rating</p>
+                  <p class="text-2xl font-extrabold mt-2">4.8</p>
+                </div>
+                <div class="rounded-2xl bg-white border border-slate-200 p-4 min-w-[120px]">
+                  <p class="text-[10px] uppercase tracking-[0.16em] text-slate-400 font-extrabold">Review Baru</p>
+                  <p class="text-2xl font-extrabold mt-2">126</p>
+                </div>
+                <div class="rounded-2xl bg-white border border-slate-200 p-4 min-w-[120px]">
+                  <p class="text-[10px] uppercase tracking-[0.16em] text-slate-400 font-extrabold">Belum Dibalas</p>
+                  <p class="text-2xl font-extrabold mt-2">18</p>
+                </div>
+                <div class="rounded-2xl bg-white border border-slate-200 p-4 min-w-[120px]">
+                  <p class="text-[10px] uppercase tracking-[0.16em] text-slate-400 font-extrabold">Perlu Atensi</p>
+                  <p class="text-2xl font-extrabold mt-2">4</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-[0.92fr_1.08fr] min-h-[700px]">
+            <div class="border-r border-slate-200 bg-slate-50/70">
+              <div class="p-6 border-b border-slate-200">
+                <div class="flex items-center justify-between gap-3">
+                  <div>
+                    <p class="text-[11px] text-slate-400 font-extrabold uppercase tracking-[0.16em]">Review Inbox</p>
+                    <h3 class="font-extrabold text-xl mt-1">Cabang Tembalang</h3>
+                  </div>
+                  <span class="px-3 py-1.5 rounded-full bg-red-50 text-red-600 text-xs font-extrabold">4 perlu respon</span>
+                </div>
+
+                <div class="mt-5 grid grid-cols-3 gap-3">
+                  <div class="rounded-2xl bg-white border border-slate-200 p-3">
+                    <p class="text-[10px] uppercase tracking-[0.16em] text-slate-400 font-extrabold">Rating</p>
+                    <p class="text-lg font-extrabold mt-1">4.7</p>
+                  </div>
+                  <div class="rounded-2xl bg-white border border-slate-200 p-3">
+                    <p class="text-[10px] uppercase tracking-[0.16em] text-slate-400 font-extrabold">New</p>
+                    <p class="text-lg font-extrabold mt-1">23</p>
+                  </div>
+                  <div class="rounded-2xl bg-white border border-slate-200 p-3">
+                    <p class="text-[10px] uppercase tracking-[0.16em] text-slate-400 font-extrabold">Ready</p>
+                    <p class="text-lg font-extrabold mt-1">12</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-4 space-y-3 max-h-[540px] overflow-y-auto review-scroll">
+                <div class="rounded-[24px] border-2 border-blue-600 bg-white p-4 shadow-sm">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                      <p class="font-extrabold text-sm">Budi Santoso</p>
+                      <div class="mt-1 text-amber-500 text-xs">
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-regular fa-star"></i>
+                        <i class="fa-regular fa-star"></i>
+                        <i class="fa-regular fa-star"></i>
+                        <i class="fa-regular fa-star"></i>
+                      </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-red-50 text-red-600 text-[10px] font-extrabold uppercase tracking-[0.14em]">
+                      Perlu Atensi
+                    </span>
+                  </div>
+                  <p class="text-sm text-slate-600 mt-3 leading-relaxed">
+                    Tempatnya nyaman, tapi pelayanan cukup lama. Semoga ke depannya bisa lebih cepat.
+                  </p>
+                </div>
+
+                <div class="rounded-[24px] border border-slate-200 bg-white p-4">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                      <p class="font-extrabold text-sm">Anisa Putri</p>
+                      <div class="mt-1 text-amber-500 text-xs">
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                      </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-extrabold uppercase tracking-[0.14em]">
+                      Positif
+                    </span>
+                  </div>
+                  <p class="text-sm text-slate-600 mt-3 leading-relaxed">
+                    Dokternya ramah, tempat bersih, admin cepat. Sangat puas.
+                  </p>
+                </div>
+
+                <div class="rounded-[24px] border border-slate-200 bg-white p-4">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                      <p class="font-extrabold text-sm">Raka Pratama</p>
+                      <div class="mt-1 text-amber-500 text-xs">
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-regular fa-star"></i>
+                        <i class="fa-regular fa-star"></i>
+                      </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-600 text-[10px] font-extrabold uppercase tracking-[0.14em]">
+                      Netral
+                    </span>
+                  </div>
+                  <p class="text-sm text-slate-600 mt-3 leading-relaxed">
+                    Makanannya enak, cuma parkiran agak sempit.
+                  </p>
+                </div>
+
+                <div class="rounded-[24px] border border-slate-200 bg-white p-4">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                      <p class="font-extrabold text-sm">Lina Maharani</p>
+                      <div class="mt-1 text-amber-500 text-xs">
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-regular fa-star"></i>
+                      </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-600 text-[10px] font-extrabold uppercase tracking-[0.14em]">
+                      Draft Ready
+                    </span>
+                  </div>
+                  <p class="text-sm text-slate-600 mt-3 leading-relaxed">
+                    Overall bagus, semoga jam operasional bisa lebih panjang.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white">
+              <div class="p-6 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <p class="text-[11px] text-slate-400 font-extrabold uppercase tracking-[0.16em]">
+                    AI Reply Studio
+                  </p>
+                  <h3 class="font-extrabold text-xl mt-1">Draf Balasan Review</h3>
+                </div>
+
+                <div class="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-blue-50 text-blue-700 text-xs font-extrabold">
+                  <i class="fa-solid fa-sparkles"></i> Mode Empatik
+                </div>
+              </div>
+
+              <div class="p-6">
+                <div class="rounded-[28px] border border-slate-200 bg-slate-50 p-5">
+                  <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-extrabold text-slate-600">
+                      Rating 1/5
+                    </span>
+                    <span class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-extrabold text-slate-600">
+                      Pelayanan
+                    </span>
+                    <span class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-extrabold text-slate-600">
+                      Perlu respon cepat
+                    </span>
+                  </div>
+
+                  <div class="rounded-[22px] bg-white border border-slate-200 p-5">
+                    <p class="text-[11px] text-slate-400 font-extrabold uppercase tracking-[0.16em] mb-2">
+                      Review Pelanggan
+                    </p>
+                    <p class="text-slate-700 leading-relaxed">
+                      Tempatnya nyaman, tapi pelayanan cukup lama. Semoga ke depannya bisa lebih cepat.
+                    </p>
+                  </div>
+
+                  <div class="mt-5 rounded-[24px] gradient-dark text-white p-5">
+                    <div class="flex items-center gap-2 text-blue-300 text-sm font-bold mb-3">
+                      <i class="fa-solid fa-wand-magic-sparkles"></i> Draf Balasan AI
+                    </div>
+
+                    <p class="text-slate-100 leading-relaxed">
+                      Halo Kak Budi, terima kasih sudah berkunjung dan memberikan masukan untuk kami.
+                      Mohon maaf jika pelayanan kami saat itu masih terasa cukup lama. Ulasan Kakak
+                      sangat berarti dan sudah kami catat sebagai evaluasi agar ke depannya tim kami
+                      bisa melayani dengan lebih cepat dan lebih baik. Terima kasih banyak atas
+                      masukannya 🙏
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
+                      <div class="rounded-2xl bg-white/5 border border-white/10 px-4 py-3 min-w-0">
+                        <p class="text-[10px] uppercase tracking-[0.12em] text-slate-400 font-extrabold">Tone</p>
+                        <p class="font-bold mt-1 text-sm leading-snug break-words">Empatik</p>
+                      </div>
+                      <div class="rounded-2xl bg-white/5 border border-white/10 px-4 py-3 min-w-0">
+                        <p class="text-[10px] uppercase tracking-[0.12em] text-slate-400 font-extrabold">Panjang</p>
+                        <p class="font-bold mt-1 text-sm leading-snug break-words">Sedang</p>
+                      </div>
+                      <div class="rounded-2xl bg-white/5 border border-white/10 px-4 py-3 min-w-0">
+                        <p class="text-[10px] uppercase tracking-[0.12em] text-slate-400 font-extrabold">Status</p>
+                        <p class="font-bold mt-1 text-sm leading-snug break-words">Siap Review</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="action-row-responsive mt-5">
+                    <button class="flex-1 min-w-[120px] h-14 px-5 rounded-2xl bg-slate-100 text-slate-700 font-extrabold hover:bg-slate-200 transition whitespace-nowrap">
+                      Edit Draf
+                    </button>
+
+                    <button class="flex-1 min-w-[120px] h-14 px-5 rounded-2xl bg-white border border-slate-200 text-slate-700 font-extrabold hover:bg-slate-50 transition whitespace-nowrap">
+                      Ubah Tone
+                    </button>
+
+                    <button class="flex-[1.25] min-w-[190px] h-14 px-6 rounded-2xl gradient-blue text-white font-extrabold shadow-lg shadow-blue-200 hover:scale-[1.02] transition whitespace-nowrap">
+                      Approve & Publish
+                    </button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 mt-5">
+                  <div class="rounded-[22px] border border-slate-200 bg-white p-5">
+                    <p class="text-[11px] text-slate-400 font-extrabold uppercase tracking-[0.16em]">
+                      Priority Alert
+                    </p>
+                    <p class="font-extrabold text-xl leading-tight mt-2">
+                      3 review negatif masuk hari ini
+                    </p>
+                    <p class="text-sm text-slate-500 mt-3 leading-7">
+                      Fokuskan respon lebih cepat pada review bintang 1–2 agar reputasi bisnis tetap terjaga.
+                    </p>
+                  </div>
+
+                  <div class="rounded-[22px] border border-slate-200 bg-white p-5">
+                    <p class="text-[11px] text-slate-400 font-extrabold uppercase tracking-[0.16em]">
+                      Outlet Summary
+                    </p>
+                    <p class="font-extrabold text-xl leading-tight mt-2">
+                      5 cabang dalam 1 dashboard
+                    </p>
+                    <p class="text-sm text-slate-500 mt-3 leading-7">
+                      Pantau rating, review belum dibalas, dan kualitas respon setiap cabang dari satu tempat.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 text-center">
+            <p class="text-xs text-slate-400 font-semibold">
+              Ini adalah contoh simulasi dashboard yang akan digunakan user setelah akun aktif.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST STRIP -->
+  <section class="px-6 pb-8">
+    <div class="mx-auto max-w-7xl">
+      <div class="gradient-dark rounded-[32px] p-8 text-white md:p-10">
+        <div class="grid gap-6 md:grid-cols-4">
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-400">Kontrol Tetap di Admin</p>
+            <p class="mt-2 text-xl font-extrabold">Draft dulu, baru publish</p>
+          </div>
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-400">Siap untuk</p>
+            <p class="mt-2 text-xl font-extrabold">Restoran & Kafe</p>
+          </div>
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-400">Siap untuk</p>
+            <p class="mt-2 text-xl font-extrabold">Klinik, Salon & Gym</p>
+          </div>
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-400">Siap untuk</p>
+            <p class="mt-2 text-xl font-extrabold">Single & Multi Outlet</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MASALAH -->
+  <section id="masalah" class="px-6 py-24">
+    <div class="mx-auto max-w-7xl">
+      <div class="mx-auto mb-16 max-w-3xl text-center">
+        <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-red-100 bg-red-50 px-4 py-2 text-xs font-extrabold uppercase tracking-[0.16em] text-red-700">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          Masalah Umum
+        </div>
+        <h2 class="text-4xl font-extrabold tracking-tight md:text-5xl">Review Google Maps Sering Terlihat Sepele, Padahal Dampaknya Nyata</h2>
+        <p class="mt-5 text-lg text-slate-500">
+          Banyak bisnis lokal aktif menerima review, tetapi tidak semua punya waktu, sistem, dan alur kerja yang cukup rapi untuk meresponnya dengan cepat dan konsisten.
+        </p>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+        <div class="card card-hover rounded-[28px] p-7">
+          <div class="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-red-100 text-xl text-red-700 shadow-sm">
+            <i class="fa-solid fa-message"></i>
+          </div>
+          <h3 class="mb-3 text-xl font-extrabold text-slate-900">Review Negatif Menumpuk</h3>
+          <p class="text-sm leading-7 text-slate-600">
+            Ulasan bintang rendah sering terlambat ditangani karena admin sibuk dan tidak punya prioritas respon yang jelas.
+          </p>
+        </div>
+
+        <div class="card card-hover rounded-[28px] p-7">
+          <div class="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 text-xl text-amber-700 shadow-sm">
+            <i class="fa-solid fa-pen"></i>
+          </div>
+          <h3 class="mb-3 text-xl font-extrabold text-slate-900">Balasan Tidak Konsisten</h3>
+          <p class="text-sm leading-7 text-slate-600">
+            Setiap admin bisa membalas dengan gaya berbeda, sehingga tone brand terasa tidak konsisten di mata pelanggan.
+          </p>
+        </div>
+
+        <div class="card card-hover rounded-[28px] p-7">
+          <div class="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100 text-xl text-blue-700 shadow-sm">
+            <i class="fa-solid fa-building"></i>
+          </div>
+          <h3 class="mb-3 text-xl font-extrabold text-slate-900">Sulit Pantau Banyak Cabang</h3>
+          <p class="text-sm leading-7 text-slate-600">
+            Saat lokasi bertambah, owner atau manager makin sulit memantau rating, review, dan kualitas respon tiap outlet.
+          </p>
+        </div>
+
+        <div class="card card-hover rounded-[28px] p-7">
+          <div class="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-xl text-emerald-700 shadow-sm">
+            <i class="fa-solid fa-clock"></i>
+          </div>
+          <h3 class="mb-3 text-xl font-extrabold text-slate-900">Waktu Admin Banyak Habis</h3>
+          <p class="text-sm leading-7 text-slate-600">
+            Menyusun balasan satu per satu dari nol memakan waktu, padahal admin juga harus mengerjakan operasional harian.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FITUR -->
+  <section id="fitur" class="bg-white px-6 py-24">
+    <div class="mx-auto max-w-7xl">
+      <div class="mx-auto mb-16 max-w-3xl text-center">
+        <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-4 py-2 text-xs font-extrabold uppercase tracking-[0.16em] text-blue-700">
+          <i class="fa-solid fa-shield-heart"></i>
+          Fitur Utama
+        </div>
+        <h2 class="text-4xl font-extrabold tracking-tight md:text-5xl">Didesain untuk Workflow Reputasi Bisnis Lokal</h2>
+        <p class="mt-5 text-lg text-slate-500">
+          ResponAI tidak hanya membantu menulis balasan, tetapi juga membantu tim Anda meninjau review, memprioritaskan respon, dan menjaga kualitas komunikasi brand secara konsisten.
+        </p>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+        <div class="card card-hover rounded-[28px] p-7">
+          <div class="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100 text-xl text-blue-700 shadow-sm">
+            <i class="fa-solid fa-inbox"></i>
+          </div>
+          <h3 class="mb-3 text-xl font-extrabold text-slate-900">Review Inbox</h3>
+          <p class="text-sm leading-7 text-slate-600">
+            Pantau review terbaru, review yang belum dibalas, dan ulasan yang perlu respon cepat dari satu inbox yang lebih terstruktur.
+          </p>
+        </div>
+
+        <div class="card card-hover rounded-[28px] p-7">
+          <div class="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 text-xl text-amber-700 shadow-sm">
+            <i class="fa-solid fa-face-smile"></i>
+          </div>
+          <h3 class="mb-3 text-xl font-extrabold text-slate-900">Sentiment Label</h3>
+          <p class="text-sm leading-7 text-slate-600">
+            Kelompokkan review berdasarkan sentimen agar tim langsung tahu mana yang aman, mana yang butuh perhatian segera.
+          </p>
+        </div>
+
+        <div class="card card-hover rounded-[28px] p-7">
+          <div class="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-xl text-emerald-700 shadow-sm">
+            <i class="fa-solid fa-pen-to-square"></i>
+          </div>
+          <h3 class="mb-3 text-xl font-extrabold text-slate-900">AI Reply Studio</h3>
+          <p class="text-sm leading-7 text-slate-600">
+            Hasilkan draf balasan AI yang tetap terdengar natural, lalu edit dan sesuaikan dengan tone brand sebelum publish.
+          </p>
+        </div>
+
+        <div class="card card-hover rounded-[28px] p-7">
+          <div class="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-100 text-xl text-purple-700 shadow-sm">
+            <i class="fa-solid fa-building"></i>
+          </div>
+          <h3 class="mb-3 text-xl font-extrabold text-slate-900">Multi Outlet Ready</h3>
+          <p class="text-sm leading-7 text-slate-600">
+            Kelola beberapa lokasi sekaligus, bandingkan performa review, dan jaga konsistensi kualitas respon di setiap cabang.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKFLOW -->
+  <section id="workflow" class="px-6 py-24">
+    <div class="mx-auto max-w-7xl">
+      <div class="mb-14 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+        <div class="max-w-2xl">
+          <div class="mb-5 inline-flex items-center gap-2 rounded-full bg-slate-100 px-4 py-2 text-xs font-extrabold uppercase tracking-[0.16em] text-slate-700">
+            <i class="fa-solid fa-gears"></i>
+            Workflow
+          </div>
+          <h2 class="text-4xl font-extrabold tracking-tight md:text-5xl">Lebih dari Sekadar Chatbot, Ini Alur Kerja untuk Kelola Review</h2>
+        </div>
+        <p class="max-w-xl text-lg text-slate-500">
+          Dari review masuk, prioritas respon, hingga approval sebelum publish, semuanya dirancang agar pengelolaan reputasi bisnis terasa lebih ringan dan terstruktur.
+        </p>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-3">
+        <div class="gradient-dark rounded-[30px] p-8 text-white">
+          <p class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-400">Step 1</p>
+          <h3 class="mb-3 mt-3 text-2xl font-extrabold">Hubungkan Profil Bisnis</h3>
+          <p class="leading-relaxed text-slate-300">
+            Mulai dari satu lokasi atau beberapa cabang sekaligus. Review Google Maps masuk ke satu workspace yang lebih mudah dipantau.
+          </p>
+        </div>
+
+        <div class="rounded-[30px] border border-slate-200 bg-slate-50 p-8">
+          <p class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-blue-600">Step 2</p>
+          <h3 class="mb-3 mt-3 text-2xl font-extrabold">Tinjau & Prioritaskan Review</h3>
+          <p class="leading-relaxed text-slate-600">
+            Pisahkan review yang positif, netral, dan perlu atensi agar tim tahu mana yang harus dibalas lebih dulu.
+          </p>
+        </div>
+
+        <div class="rounded-[30px] bg-blue-600 p-8 text-white shadow-xl shadow-blue-200">
+          <p class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-blue-100">Step 3</p>
+          <h3 class="mb-3 mt-3 text-2xl font-extrabold">Edit, Approve, lalu Publish</h3>
+          <p class="leading-relaxed text-blue-50">
+            AI menyiapkan draf balasan, admin melakukan pengecekan singkat, lalu balasan dipublikasikan dengan kontrol penuh tetap di tangan tim Anda.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PREVIEW / BENEFITS -->
+  <section id="preview" class="bg-white px-6 py-24">
+    <div class="mx-auto max-w-7xl">
+      <div class="mx-auto mb-16 max-w-3xl text-center">
+        <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-100 bg-amber-50 px-4 py-2 text-xs font-extrabold uppercase tracking-[0.16em] text-amber-700">
+          <i class="fa-solid fa-chart-line"></i>
+          Yang Bisa Dipantau Tim Anda
+        </div>
+        <h2 class="text-4xl font-extrabold tracking-tight md:text-5xl">Semua yang Dibutuhkan untuk Kelola Review dalam Satu Dashboard</h2>
+        <p class="mt-5 text-lg text-slate-500">
+          ResponAI membantu tim Anda melihat review masuk, menentukan prioritas, menyiapkan balasan, dan memantau performa outlet tanpa berpindah-pindah workflow.
+        </p>
+      </div>
+
+      <div class="grid gap-6 xl:grid-cols-[0.95fr_1.05fr]">
+        <div class="card rounded-[32px] p-8">
+          <h3 class="mb-6 text-2xl font-extrabold">Kenapa workflow ini membantu bisnis lokal</h3>
+          <div class="space-y-4">
+            <div class="rounded-[24px] border border-slate-200 bg-slate-50 p-5">
+              <div class="flex items-start gap-4">
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+                  <i class="fa-solid fa-bolt"></i>
+                </div>
+                <div>
+                  <p class="font-extrabold">Review penting lebih cepat terlihat</p>
+                  <p class="mt-1 text-sm text-slate-500">Ulasan yang perlu atensi tidak tertimbun bersama review lain yang risikonya lebih rendah.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-[24px] border border-slate-200 bg-slate-50 p-5">
+              <div class="flex items-start gap-4">
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </div>
+                <div>
+                  <p class="font-extrabold">Balasan AI tetap bisa dikontrol</p>
+                  <p class="mt-1 text-sm text-slate-500">AI membantu menulis lebih cepat, tetapi admin tetap bisa meninjau dan mengedit sebelum publish.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-[24px] border border-slate-200 bg-slate-50 p-5">
+              <div class="flex items-start gap-4">
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+                  <i class="fa-solid fa-check-double"></i>
+                </div>
+                <div>
+                  <p class="font-extrabold">Tone brand lebih konsisten</p>
+                  <p class="mt-1 text-sm text-slate-500">Respon yang lebih rapi dan konsisten membantu bisnis terlihat lebih profesional di mata pelanggan baru.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-[24px] border border-slate-200 bg-slate-50 p-5">
+              <div class="flex items-start gap-4">
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-purple-50 text-purple-600">
+                  <i class="fa-solid fa-building"></i>
+                </div>
+                <div>
+                  <p class="font-extrabold">Cabang lebih mudah dipantau</p>
+                  <p class="mt-1 text-sm text-slate-500">Owner atau manager dapat melihat performa review dan respon beberapa outlet dari satu tempat.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card rounded-[32px] p-8">
+          <div class="mb-6 flex items-center justify-between gap-4">
+            <div>
+              <p class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-400">Snapshot</p>
+              <h3 class="mt-1 text-2xl font-extrabold">Reputation Overview</h3>
+            </div>
+            <span class="rounded-full bg-emerald-50 px-4 py-2 text-xs font-extrabold text-emerald-600">93% review sudah dijawab</span>
+          </div>
+
+          <div class="mb-6 grid grid-cols-2 gap-4">
+            <div class="gradient-dark rounded-[24px] p-5 text-white">
+              <p class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-400">Overall Rating</p>
+              <p class="mt-3 text-4xl font-extrabold">4.8</p>
+              <div class="mt-2 text-sm text-amber-400" aria-label="Rating 4.8 dari 5">
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star-half-stroke"></i>
+              </div>
+            </div>
+
+            <div class="rounded-[24px] bg-blue-600 p-5 text-white">
+              <p class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-blue-100">Active Locations</p>
+              <p class="mt-3 text-4xl font-extrabold">5</p>
+              <p class="mt-2 text-sm text-blue-100">Tembalang, Banyumanik, Pemuda, Simpang Lima, Gajahmada</p>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="rounded-[24px] border border-slate-200 bg-slate-50 p-5">
+              <div class="flex items-center justify-between gap-3">
+                <p class="font-extrabold">Review Positif</p>
+                <span class="text-sm font-extrabold text-emerald-600">68%</span>
+              </div>
+              <div class="mt-3 h-3 overflow-hidden rounded-full bg-slate-200">
+                <div class="h-full rounded-full bg-emerald-500" style="width: 68%"></div>
+              </div>
+            </div>
+
+            <div class="rounded-[24px] border border-slate-200 bg-slate-50 p-5">
+              <div class="flex items-center justify-between gap-3">
+                <p class="font-extrabold">Review Netral</p>
+                <span class="text-sm font-extrabold text-amber-600">20%</span>
+              </div>
+              <div class="mt-3 h-3 overflow-hidden rounded-full bg-slate-200">
+                <div class="h-full rounded-full bg-amber-400" style="width: 20%"></div>
+              </div>
+            </div>
+
+            <div class="rounded-[24px] border border-slate-200 bg-slate-50 p-5">
+              <div class="flex items-center justify-between gap-3">
+                <p class="font-extrabold">Review Perlu Atensi</p>
+                <span class="text-sm font-extrabold text-red-600">12%</span>
+              </div>
+              <div class="mt-3 h-3 overflow-hidden rounded-full bg-slate-200">
+                <div class="h-full rounded-full bg-red-500" style="width: 12%"></div>
+              </div>
+            </div>
+          </div>
+
+          <p class="mt-5 text-xs font-semibold text-slate-400">Contoh tampilan ringkasan performa outlet</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HARGA -->
+  <section id="harga" class="px-6 py-24">
+    <div class="mx-auto max-w-7xl">
+      <div class="mx-auto mb-16 max-w-3xl text-center">
+        <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-4 py-2 text-xs font-extrabold uppercase tracking-[0.16em] text-blue-700">
+          <i class="fa-solid fa-tags"></i>
+          Harga
+        </div>
+        <h2 class="text-4xl font-extrabold tracking-tight md:text-5xl">Pilih Paket Sesuai Jumlah Lokasi Bisnis Anda</h2>
+        <p class="mt-5 text-lg text-slate-500">
+          Semua paket membantu tim Anda membalas review lebih cepat dengan alur draft, edit, dan approval sebelum dipublikasikan.
+        </p>
+      </div>
+
+      <div class="grid items-stretch gap-6 lg:grid-cols-3">
+        <div class="flex flex-col rounded-[32px] border border-slate-200 bg-slate-50 p-8">
+          <p class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-400">Mulai Coba</p>
+          <h3 class="mt-3 text-2xl font-extrabold">Free Trial</h3>
+          <p class="mt-3 text-sm leading-relaxed text-slate-500">
+            Untuk mencoba review inbox dan melihat kualitas draf balasan AI pada bisnis Anda.
+          </p>
+
+          <div class="mt-8">
+            <span class="text-5xl font-extrabold">Rp 0</span>
+          </div>
+          <p class="mt-2 text-sm text-slate-400">Tanpa kartu kredit</p>
+
+          <ul class="mb-10 mt-8 space-y-4 text-sm font-semibold text-slate-700">
+            <li><i class="fa-solid fa-check mr-2 text-blue-600"></i>20 draf balasan / bulan</li>
+            <li><i class="fa-solid fa-check mr-2 text-blue-600"></i>1 lokasi Google Maps</li>
+            <li><i class="fa-solid fa-check mr-2 text-blue-600"></i>Review inbox dasar</li>
+            <li><i class="fa-solid fa-check mr-2 text-slate-300"></i><span class="text-slate-400">Tanpa multi outlet</span></li>
+          </ul>
+
+          <a
+            href="https://wa.me/6281330728814?text=Halo%20ResponAI,%20saya%20mau%20coba%20paket%20FREE%20TRIAL%20untuk%20Review%20Manager.%0A%0ANama%20Bisnis:%0ALink%20Google%20Maps:"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-auto w-full rounded-[22px] border border-slate-200 bg-white py-4 text-center font-extrabold text-slate-700 transition hover:bg-slate-100"
+          >
+            Coba Gratis
+          </a>
+        </div>
+
+        <div class="relative flex flex-col rounded-[32px] border-2 border-blue-600 bg-white p-8 shadow-2xl shadow-blue-100">
+          <div class="absolute -top-4 left-1/2 -translate-x-1/2 rounded-full bg-blue-600 px-5 py-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-white">
+            Paling Populer
+          </div>
+
+          <p class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-blue-600">Untuk 1 Outlet</p>
+          <h3 class="mt-3 text-2xl font-extrabold">Basic</h3>
+          <p class="mt-3 text-sm leading-relaxed text-slate-500">
+            Cocok untuk restoran, kafe, klinik kecil, salon, atau bisnis lokal dengan satu lokasi aktif.
+          </p>
+
+          <div class="mt-8">
+            <span class="text-5xl font-extrabold">Rp 49rb</span>
+            <span class="font-semibold text-slate-400">/bln</span>
+          </div>
+          <p class="mt-2 text-sm text-slate-400">Sederhana, cepat, dan fokus</p>
+
+          <ul class="mb-10 mt-8 space-y-4 text-sm font-semibold text-slate-700">
+            <li><i class="fa-solid fa-check mr-2 text-blue-600"></i>150 draf balasan / bulan</li>
+            <li><i class="fa-solid fa-check mr-2 text-blue-600"></i>1 lokasi Google Maps</li>
+            <li><i class="fa-solid fa-check mr-2 text-blue-600"></i>Review inbox + sentiment label</li>
+            <li><i class="fa-solid fa-check mr-2 text-blue-600"></i>Support via WhatsApp</li>
+          </ul>
+
+          <a
+            href="https://wa.me/6281330728814?text=Halo%20ResponAI,%20saya%20mau%20ambil%20paket%20BASIC%20untuk%20Review%20Manager.%0A%0ANama%20Bisnis:%0ALink%20Google%20Maps:"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="gradient-blue mt-auto w-full rounded-[22px] py-4 text-center font-extrabold text-white shadow-lg shadow-blue-200 transition hover:scale-105"
+          >
+            Mulai Paket Basic
+          </a>
+        </div>
+
+        <div class="gradient-dark flex flex-col rounded-[32px] border border-slate-200 p-8 text-white">
+          <p class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-blue-200">Untuk Multi Cabang</p>
+          <h3 class="mt-3 text-2xl font-extrabold">Pro</h3>
+          <p class="mt-3 text-sm leading-relaxed text-slate-300">
+            Untuk bisnis yang ingin mengelola beberapa cabang, memprioritaskan review negatif, dan menjaga konsistensi balasan brand.
+          </p>
+
+          <div class="mt-8">
+            <span class="text-5xl font-extrabold">Rp 99rb</span>
+            <span class="font-semibold text-slate-400">/bln</span>
+          </div>
+          <p class="mt-2 text-sm text-slate-400">Lebih cocok untuk tim yang berkembang</p>
+
+          <ul class="mb-10 mt-8 space-y-4 text-sm font-semibold text-slate-100">
+            <li><i class="fa-solid fa-check mr-2 text-blue-300"></i>500 draf balasan / bulan</li>
+            <li><i class="fa-solid fa-check mr-2 text-blue-300"></i>Hingga 5 lokasi Google Maps</li>
+            <li><i class="fa-solid fa-check mr-2 text-blue-300"></i>Prioritas review negatif</li>
+            <li><i class="fa-solid fa-check mr-2 text-blue-300"></i>Multi outlet overview</li>
+          </ul>
+
+          <a
+            href="https://wa.me/6281330728814?text=Halo%20ResponAI,%20saya%20mau%20ambil%20paket%20PRO%20untuk%20Review%20Manager.%0A%0ANama%20Bisnis:%0ALink%20Google%20Maps:%0AJumlah%20Cabang:"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-auto w-full rounded-[22px] bg-white py-4 text-center font-extrabold text-slate-900 transition hover:bg-slate-100"
+          >
+            Pilih Pro
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="bg-white px-6 py-24">
+    <div class="mx-auto max-w-4xl">
+      <div class="mb-14 text-center">
+        <div class="mb-5 inline-flex items-center gap-2 rounded-full bg-slate-100 px-4 py-2 text-xs font-extrabold uppercase tracking-[0.16em] text-slate-700">
+          <i class="fa-solid fa-circle-question"></i>
+          FAQ
+        </div>
+        <h2 class="text-4xl font-extrabold tracking-tight md:text-5xl">Pertanyaan yang Paling Sering Ditanyakan</h2>
+      </div>
+
+      <div class="space-y-4">
+        <details class="card group cursor-pointer rounded-[26px] p-6">
+          <summary class="flex list-none items-center justify-between gap-4 text-lg font-extrabold">
+            Apakah ResponAI otomatis membalas semua review?
+            <i class="fa-solid fa-chevron-down text-slate-300 transition group-open:rotate-180"></i>
+          </summary>
+          <p class="mt-4 leading-relaxed text-slate-600">
+            Tidak. ResponAI menyiapkan draf balasan yang bisa Anda cek, edit, lalu approve terlebih dahulu sebelum dipublikasikan ke Google Maps.
+          </p>
+        </details>
+
+        <details class="card group cursor-pointer rounded-[26px] p-6">
+          <summary class="flex list-none items-center justify-between gap-4 text-lg font-extrabold">
+            Apakah tone balasan bisa disesuaikan dengan brand saya?
+            <i class="fa-solid fa-chevron-down text-slate-300 transition group-open:rotate-180"></i>
+          </summary>
+          <p class="mt-4 leading-relaxed text-slate-600">
+            Bisa. Draf balasan dapat disesuaikan agar tetap terdengar ramah, empatik, formal, atau lebih santai sesuai gaya komunikasi brand Anda.
+          </p>
+        </details>
+
+        <details class="card group cursor-pointer rounded-[26px] p-6">
+          <summary class="flex list-none items-center justify-between gap-4 text-lg font-extrabold">
+            Apakah produk ini cocok untuk bisnis kecil?
+            <i class="fa-solid fa-chevron-down text-slate-300 transition group-open:rotate-180"></i>
+          </summary>
+          <p class="mt-4 leading-relaxed text-slate-600">
+            Ya. Bisnis lokal seperti restoran, kafe, klinik, salon, dan gym bisa sangat terbantu karena review Google sering menjadi faktor utama kepercayaan calon pelanggan.
+          </p>
+        </details>
+
+        <details class="card group cursor-pointer rounded-[26px] p-6">
+          <summary class="flex list-none items-center justify-between gap-4 text-lg font-extrabold">
+            Apakah bisa dipakai untuk beberapa cabang bisnis?
+            <i class="fa-solid fa-chevron-down text-slate-300 transition group-open:rotate-180"></i>
+          </summary>
+          <p class="mt-4 leading-relaxed text-slate-600">
+            Bisa. Paket tertentu mendukung beberapa lokasi sekaligus agar Anda dapat memantau review, rating, dan performa respon dari satu dashboard.
+          </p>
+        </details>
+
+        <details class="card group cursor-pointer rounded-[26px] p-6">
+          <summary class="flex list-none items-center justify-between gap-4 text-lg font-extrabold">
+            Apakah tersedia trial untuk mencoba produknya?
+            <i class="fa-solid fa-chevron-down text-slate-300 transition group-open:rotate-180"></i>
+          </summary>
+          <p class="mt-4 leading-relaxed text-slate-600">
+            Ya. Anda bisa mencoba paket trial untuk melihat kualitas workflow dan draf balasan AI pada bisnis Anda sebelum memilih paket berbayar.
+          </p>
+        </details>
+      </div>
+
+      <div class="mt-12 text-center">
+        <a
+          href="https://wa.me/6281330728814?text=Halo%20Tim%20ResponAI,%20saya%20mau%20tanya%20tentang%20Review%20Manager..."
+          target="_blank"
+          rel="noopener noreferrer"
+          class="gradient-blue inline-flex items-center gap-2 rounded-[22px] px-8 py-4 font-extrabold text-white shadow-lg shadow-blue-200 transition hover:scale-105"
+        >
+          <i class="fa-brands fa-whatsapp"></i>
+          Hubungi Tim Support
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="px-6 pb-10">
+    <div class="gradient-dark mx-auto max-w-7xl rounded-[34px] p-8 text-white md:p-12">
+      <div class="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+        <div>
+          <p class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-blue-300">Siap Mulai?</p>
+          <h2 class="mt-4 text-4xl font-extrabold tracking-tight md:text-5xl">Kelola Review Google Maps dengan Workflow yang Lebih Rapi</h2>
+          <p class="mt-5 max-w-2xl text-lg leading-relaxed text-slate-300">
+            Lihat bagaimana ResponAI membantu bisnis lokal membalas review lebih cepat, lebih konsisten, dan tetap menjaga kontrol di tangan tim Anda.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-4 sm:flex-row lg:flex-col">
+          <a
+            href="https://wa.me/6281330728814?text=Halo%20ResponAI,%20saya%20mau%20lihat%20demo%20Review%20Manager%20untuk%20Google%20Maps.%0A%0ANama%20Bisnis:%0ALink%20Google%20Maps:"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full rounded-[22px] bg-white py-4 text-center font-extrabold text-slate-900 transition hover:bg-slate-100"
+          >
+            Lihat Demo Dashboard
+          </a>
+
+          <a
+            href="https://wa.me/6281330728814?text=Halo%20Tim%20ResponAI,%20saya%20ingin%20konsultasi%20tentang%20Review%20Manager..."
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full rounded-[22px] border border-white/15 py-4 text-center font-extrabold text-white transition hover:bg-white/5"
+          >
+            Tanya Tim ResponAI
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="px-6 pb-10">
+    <div class="mx-auto max-w-7xl rounded-[34px] border border-slate-200 bg-white p-8 md:p-10">
+      <div class="grid gap-10 md:grid-cols-3">
+        <div>
+          <a href="#top" class="group inline-flex items-center" title="Kembali ke atas">
+            <img src="./logo-responai.svg" alt="Logo ResponAI" class="h-10 object-contain transition group-hover:scale-[1.02] md:h-11" />
+          </a>
+          <p class="mt-4 max-w-lg leading-relaxed text-slate-500">
+            Bantu bisnis lokal menjaga reputasi, merespon ulasan lebih cepat, dan membangun kepercayaan pelanggan melalui Google Maps.
+          </p>
+        </div>
+
+        <div>
+          <p class="mb-4 font-extrabold text-slate-900">Navigasi</p>
+          <div class="flex flex-col gap-3 text-sm font-semibold text-slate-600">
+            <a href="#masalah" class="transition hover:text-blue-600">Masalah</a>
+            <a href="#fitur" class="transition hover:text-blue-600">Fitur</a>
+            <a href="#workflow" class="transition hover:text-blue-600">Workflow</a>
+            <a href="#preview" class="transition hover:text-blue-600">Preview</a>
+            <a href="#harga" class="transition hover:text-blue-600">Harga</a>
+            <a href="#faq" class="transition hover:text-blue-600">FAQ</a>
+          </div>
+        </div>
+
+        <div>
+          <p class="mb-4 font-extrabold text-slate-900">Hubungi Kami</p>
+          <p class="font-bold text-blue-600">halo@responai.id</p>
+          <p class="mt-2 text-sm text-slate-500">Semarang, Jawa Tengah</p>
+          <div class="mt-5 flex flex-col gap-3 text-sm font-semibold text-slate-600">
+            <a href="/privacy.html" class="transition hover:text-blue-600">Kebijakan Privasi</a>
+            <a href="/terms.html" class="transition hover:text-blue-600">Syarat Layanan</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-10 border-t border-slate-200 pt-6 text-center text-[10px] font-extrabold uppercase tracking-[0.16em] text-slate-400">
+        &copy; 2026 ResponAI. Made in Indonesia.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const menuBtn = document.getElementById('menuBtn');
+    const drawer = document.getElementById('mobileDrawer');
+    const sections = ['#masalah', '#fitur', '#workflow', '#preview', '#harga', '#faq']
+      .map((id) => document.querySelector(id))
+      .filter(Boolean);
+    const navLinks = Array.from(document.querySelectorAll('[data-nav]'));
+
+    function closeMobileDrawer() {
+      drawer?.classList.add('hidden');
+      menuBtn?.setAttribute('aria-expanded', 'false');
+    }
+
+    menuBtn?.addEventListener('click', () => {
+      const isHidden = drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden');
+      menuBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+    });
+
+    drawer?.querySelectorAll('a[href^="#"]').forEach((link) => {
+      link.addEventListener('click', closeMobileDrawer);
+    });
+
+    function setActiveNav() {
+      let currentSection = null;
+      const offset = 140;
+
+      sections.forEach((section) => {
+        const top = section.getBoundingClientRect().top;
+        if (top - offset <= 0) currentSection = section;
+      });
+
+      navLinks.forEach((link) => link.classList.remove('navlink-active'));
+      if (!currentSection) return;
+
+      const activeLink = navLinks.find((link) => link.getAttribute('href') === `#${currentSection.id}`);
+      activeLink?.classList.add('navlink-active');
+    }
+
+    window.addEventListener('scroll', setActiveNav, { passive: true });
+    setActiveNav();
+  </script>
+
+  <script>
+    const RESPONAI_API_URL = window.RESPONAI_API_URL || 'http://localhost:5000/api/sedot_ulasan';
+
+    function escapeHTML(value) {
+      return String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function getSentimentLabel(rating) {
+      const score = Number(rating);
+
+      if (score <= 2) {
+        return {
+          text: 'Perlu Atensi',
+          className: 'bg-red-50 text-red-600'
+        };
+      }
+
+      if (score === 3) {
+        return {
+          text: 'Netral',
+          className: 'bg-amber-50 text-amber-600'
+        };
+      }
+
+      return {
+        text: 'Positif',
+        className: 'bg-emerald-50 text-emerald-600'
+      };
+    }
+
+    function renderReviewResult(data) {
+      const namaTempat = escapeHTML(data.nama_tempat || 'Bisnis Anda');
+      const reviews = Array.isArray(data.data) ? data.data : [];
+
+      if (!reviews.length) {
+        return `
+          <div class="rounded-[24px] border border-amber-200 bg-amber-50 p-5">
+            <p class="font-extrabold text-amber-700">Tempat berhasil ditemukan</p>
+            <p class="mt-2 text-sm leading-relaxed text-amber-700">
+              Namun belum ada review yang bisa ditampilkan untuk <strong>${namaTempat}</strong>.
+            </p>
+          </div>
+        `;
+      }
+
+      const cards = reviews.map((item, index) => {
+        const label = getSentimentLabel(item.rating);
+        const highlightClass = index === 0
+          ? 'border-2 border-blue-600'
+          : 'border border-slate-200';
+
+        return `
+          <article class="rounded-[24px] ${highlightClass} bg-white p-5 shadow-sm">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <p class="truncate text-sm font-extrabold text-slate-900">
+                  ${escapeHTML(item.nama_pelanggan)}
+                </p>
+                <p class="mt-1 text-xs font-bold text-amber-500">
+                  ⭐ ${escapeHTML(item.rating)}/5
+                </p>
+              </div>
+
+              <span class="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] ${label.className}">
+                ${label.text}
+              </span>
+            </div>
+
+            <p class="mt-3 border-b border-slate-100 pb-4 text-sm leading-relaxed text-slate-600">
+              “${escapeHTML(item.teks_ulasan)}”
+            </p>
+
+            <div class="gradient-dark mt-4 rounded-[20px] p-4 text-white">
+              <div class="mb-2 flex items-center gap-2 text-xs font-bold text-blue-300">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                Draf Balasan AI
+              </div>
+              <p class="text-sm leading-relaxed text-slate-100">
+                ${escapeHTML(item.draf_ai)}
+              </p>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      return `
+        <div class="rounded-[24px] border border-emerald-200 bg-emerald-50 p-5">
+          <p class="font-extrabold text-emerald-700">
+            ✅ Berhasil mengambil data: ${namaTempat}
+          </p>
+          <p class="mt-2 text-sm leading-relaxed text-emerald-700">
+            Review dan draf balasan AI berhasil ditampilkan.
+          </p>
+        </div>
+        ${cards}
+      `;
+    }
+
+    async function jalankanMesinAI() {
+      const inputTarget = document.getElementById('inputTargetBisnis');
+      const tombol = document.getElementById('btnSedot');
+      const hasilArea = document.getElementById('areaHasilAI');
+      const namaBisnis = inputTarget?.value.trim();
+
+      if (!namaBisnis) {
+        alert('Nama bisnis tidak boleh kosong ya.');
+        inputTarget?.focus();
+        return;
+      }
+
+      tombol.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses...';
+      tombol.disabled = true;
+
+      hasilArea.innerHTML = `
+        <div class="rounded-[24px] border border-slate-200 bg-white p-8 text-center">
+          <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-xl text-blue-600">
+            <i class="fa-solid fa-spinner fa-spin"></i>
+          </div>
+          <p class="font-extrabold text-slate-800">
+            Mengambil review dan menyiapkan draf AI...
+          </p>
+          <p class="mt-2 text-sm text-slate-500">
+            Mohon tunggu sekitar 10–20 detik.
+          </p>
+        </div>
+      `;
+
+      try {
+        const response = await fetch(RESPONAI_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nama_bisnis: namaBisnis })
+        });
+
+        const data = await response.json();
+
+        if (data.status === 'sukses') {
+          hasilArea.innerHTML = renderReviewResult(data);
+          return;
+        }
+
+        hasilArea.innerHTML = `
+          <div class="rounded-[24px] border border-red-200 bg-red-50 p-5">
+            <p class="font-extrabold text-red-600">❌ Terjadi error</p>
+            <p class="mt-2 text-sm leading-relaxed text-red-600">
+              ${escapeHTML(data.pesan || 'Terjadi kesalahan saat memproses data.')}
+            </p>
+          </div>
+        `;
+      } catch (error) {
+        hasilArea.innerHTML = `
+          <div class="rounded-[24px] border border-red-200 bg-red-50 p-5">
+            <p class="font-extrabold text-red-600">
+              ❌ Tidak bisa terhubung ke server
+            </p>
+            <p class="mt-2 text-sm leading-relaxed text-red-600">
+              ${escapeHTML(error.message || 'Terjadi kesalahan saat mengambil review.')}
+            </p>
+          </div>
+        `;
+      } finally {
+        tombol.innerHTML = 'Ambil Review & Buat Balasan';
+        tombol.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
